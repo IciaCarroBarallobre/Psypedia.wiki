@@ -9,7 +9,7 @@
 - [Sequence diagram](#sequence-diagram)
 - [Clinical Knowledge Ingestion](#clinical-knowledge-ingestion)
 - [Backend Organization](#backend-organization)
-- [Architectural Trade-offs](#architectural-trade-offs)
+- [ Architectural Trade-offs](#architectural-trade-offs)
 
 ## Architecture Overview
 
@@ -171,7 +171,7 @@ backend/
 
 This structure keeps the application understandable while allowing the retrieval and inference implementations to evolve independently.
 
-## Architectural Trade-offs & Future Evolution
+## Architectural Trade-offs
 
 ### Advantages
 
@@ -193,17 +193,6 @@ This structure keeps the application understandable while allowing the retrieval
 | **Hardware Dependency** | AI performance depends on local computing resources. |
 | **Backend Coupling** | Backend modules share the same deployment unit. |
 | **Clinical Reliability** | Retrieved content and generated answers require evaluation. |
-
-### Future Evolution
-
-| Improvement | Description |
-|---|---|
-| **Vector Database** | Introduce dedicated vector storage as the corpus grows. |
-| **Automated Ingestion** | Automate document processing and indexing. |
-| **Retrieval & Citations** | Improve retrieval evaluation and source verification. |
-| **Clinical Safety** | Introduce expert review and comprehensive safety assessments. |
-| **Security & Privacy** | Strengthen security and data protection controls. |
-| **User Features** | Add authentication and optional conversation history. |
 
 > [!NOTE]
 > Future improvements will be introduced only when product requirements justify the additional complexity.
