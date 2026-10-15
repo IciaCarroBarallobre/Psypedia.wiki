@@ -153,4 +153,4 @@ These are proposed mitigations. Their effectiveness must be tested.
 
 # Next section 
 
-[Back to Home](Home) 
+[Setup and Development](https://github.com/IciaCarroBarallobre/Psypedia/wiki/Setup-and-Development) 
