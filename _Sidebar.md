@@ -18,7 +18,7 @@
 
 ### 📊 Project Management
 
-- [📌 Kanban Board](https://github.com)
+- [📌 Kanban Board](https://github.com/users/IciaCarroBarallobre/projects/4)
 
 ---
 
