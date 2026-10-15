@@ -1,5 +1,5 @@
 
-# 🧠 PsyPedia Wiki
+# Table of content
 
 ### 📖 Project Documentation
 
