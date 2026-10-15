@@ -134,3 +134,6 @@ The stories follow a coherent user journey, prioritizing a complete, usable expe
 | Overreliance on AI | Clearly identify the prototype and preserve professional decision-making | Usability research and clinical safety evaluation |
 | Questions outside the knowledge scope | Communicate limitations and avoid presenting unsupported answers as authoritative | Systematic scope detection and safety testing |
 
+# What's next
+
+Continue by exploring the [Architecture & Tech-Stack](#Architecture-and-Tech-Stack).
