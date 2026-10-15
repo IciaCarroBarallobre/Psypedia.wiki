@@ -1,0 +1,1 @@
+To know more about the setup and development, please visit [the repo README](https://github.com/IciaCarroBarallobre/Psypedia).
