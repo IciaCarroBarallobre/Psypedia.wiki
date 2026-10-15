@@ -123,7 +123,7 @@ The stories follow a coherent user journey, prioritizing a complete, usable expe
 ## 🛡️ Clinical Risks & Mitigations
 
 >[!IMPORTANT] 
-> Clinical safety principle:** PsyPedia supports professional knowledge exploration. It does not diagnose, prescribe treatment, or replace clinical judgment.
+> Clinical safety principle: PsyPedia supports professional knowledge exploration. It does not diagnose, prescribe treatment, or replace clinical judgment.
 
 
 | Risk | MVP Mitigation | Future Improvement |
