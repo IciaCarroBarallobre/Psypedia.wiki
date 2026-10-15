@@ -196,3 +196,7 @@ This structure keeps the application understandable while allowing the retrieval
 
 > [!NOTE]
 > Future improvements will be introduced only when product requirements justify the additional complexity.
+
+# Next section
+
+You can continue reading [Clinical Safety Ethics and GDPR](Clinical-Safety-Ethics-and-GDPR).
