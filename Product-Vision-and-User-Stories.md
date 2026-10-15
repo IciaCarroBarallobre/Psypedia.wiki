@@ -136,4 +136,4 @@ The stories follow a coherent user journey, prioritizing a complete, usable expe
 
 # What's next
 
-Continue by exploring the [Architecture & Tech-Stack](#Architecture-and-Tech-Stack).
+Continue by exploring the [🏗️ Architecture & Tech Stack](Architecture-and-Tech-Stack).
