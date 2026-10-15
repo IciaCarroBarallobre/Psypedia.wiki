@@ -141,7 +141,7 @@ The selected manuals must be processed into a searchable knowledge index. The MV
 - Dialectical Behavior Therapy (DBT).
 - Precision Psychotherapy.
 
-To deep dive into how to do this, check [Clinical Knowledge Ingestion](clinical-knowledge-ingestion) page.
+To deep dive into how to do this, check [Clinical Knowledge Ingestion](Clinical-Knowledge-Base-and-RAG-Strategy) page.
 
 ## Backend Organization
 
