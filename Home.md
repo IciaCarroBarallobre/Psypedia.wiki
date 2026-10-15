@@ -6,4 +6,4 @@ This repository documents the project's product discovery process, technical arc
 
 Start by exploring the **[Product Vision & User Stories](Product-Vision-and-User-Stories)** to understand the problem we're solving, our target users, and the scope of the MVP.
 
-From there, follow the journey from **product discovery to technical implementation**.
+From there, follow the journey from **product vision to technical implementation** using the sidebar.
