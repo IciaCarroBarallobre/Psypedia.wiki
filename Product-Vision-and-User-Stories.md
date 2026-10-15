@@ -72,10 +72,28 @@ Supported questions cover:
 
 The stories follow a coherent user journey, prioritizing a complete, usable experience over isolated features (Patton, 2014):
 
+```mermaid
+
+flowchart LR
+    P1["Phase 1: Foundation"]
+    P2["Phase 2: Functional Chat"]
+    P3["Phase 3: RAG Integration"]
+    P4["Phase 4: Safety & Validation"]
+    P5["Phase 5: Future Evolution"]
+
+    P1 --> P2 --> P3 --> P4 --> P5
+
+    P1 -.- A["Vue + Flask Setup"]
+    P2 -.- B["US-01: Chat + Ollama + Mock RAG"]
+    P3 -.- C["US-02: Clinical Sources + Retrieval"]
+    P4 -.- D["US-03: Safeguards + Testing"]
+    P5 -.- E["Clinical Evaluation + Privacy + Scaling"]
+```
+
 ### US-01 — Explore Psychotherapeutic Knowledge (Mocking RAG)
 
 **As a** psychologist,  
-**I want to** ask questions about CBT, ACT, and DBT,  
+**I want to** ask questions about CBT, ACT, precision therapy and DBT,  
 **So that** I can quickly explore their principles and techniques.
 
 **Acceptance Criteria**
