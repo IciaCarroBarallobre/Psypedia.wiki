@@ -40,7 +40,7 @@ Following Cagan (2017), the MVP focuses on validating user value before expandin
 
 ### 📚 Clinical Knowledge Scope
 
-The MVP focuses on three psychotherapeutic approaches CBT (Cognitive Behavioral Therapy ), ACT (Acceptance and Commitment Therapy) and DBT (Dialectical Behavior Therapy). The initial knowledge base contains **one selected reference manual per approach**.
+The MVP focuses on psychotherapeutic approaches like CBT (Cognitive Behavioral Therapy), ACT (Acceptance and Commitment Therapy), DBT (Dialectical Behavior Therapy) and precision therapy. The initial knowledge base contains **one selected reference manual per approach**.
 
 Supported questions cover:
 - Core therapeutic principles and theoretical foundations.
