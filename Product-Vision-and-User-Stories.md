@@ -1,157 +1,293 @@
-
 # 🎯 Product Vision & User Stories
+
+PsyPedia is an AI-assisted educational platform designed to help psychology professionals explore psychological knowledge through a conversational interface.
 
 ## 📑 Table of Contents
 
-- 🌟 Product Vision
-- 👩‍⚕️ Target
-- 🚀 MVP Scope & 📚 Clinical Knowledge Scope
-- 📖 MVP User Stories
-- 🗺️ Prioritization & Roadmap
-- 🛡️ Clinical Risks & Mitigations
+- [Product Vision](#product-vision)
+- [Target Users & Value Proposition](#target-users--value-proposition)
+- [Knowledge Scope](#knowledge-scope)
+- [User Journey](#user-journey)
+- [User Stories](#user-stories)
+- [MVP Scope & Prioritization](#mvp-scope--prioritization)
+- [From User Stories to Development](#from-user-stories-to-development)
+- [Clinical Risks & Mitigations](#clinical-risks--mitigations)
+
+---
 
 ## 🌟 Product Vision
 
-**PsyPedia** is an AI-powered conversational assistant designed to help psychologists explore established psychotherapeutic approaches through a curated collection of clinical reference manuals.
+**PsyPedia helps psychologists explore, understand, and compare psychological concepts through accessible, conversational AI.**
+
+Its long-term vision is to provide educational answers grounded in curated professional literature, with transparent references and clear limitations.
+
+> [!IMPORTANT]
+> PsyPedia supports professional knowledge exploration. It does not replace clinical judgment, diagnose patients, or recommend individual treatments.
+
+Following a value-driven product approach (Cagan, 2017), development prioritizes a useful end-to-end experience before adding technical complexity.
+
+### Current Prototype vs. Product Vision
+
+| Current Prototype | Product Vision |
+|---|---|
+| Educational knowledge cards | Curated clinical literature |
+| Lexical topic matching | Semantic retrieval (RAG) |
+| Card-level source references | Traceable supporting passages |
+| Local Ollama or mock provider | Evaluated, source-grounded AI responses |
+| Basic clinical and privacy boundaries | Systematic safety and clinical evaluation |
+
+The current implementation demonstrates the interaction model. It is **not a clinically validated knowledge system**.
+
+---
+
+## 👩‍⚕️ Target Users & Value Proposition
+
+**Primary users:** Practicing psychologists and mental health professionals.
+
+**Problem hypothesis:** Professionals may benefit from a conversational way to explore psychological concepts, compare approaches, and find relevant information without repeatedly navigating separate resources.
+
+**Value proposition:** Faster, more intuitive educational exploration while preserving transparency and professional autonomy.
 
 > [!NOTE]
-> The psychotherapeutic approaches were chosen for delimiting the MVP. 
+> These are product hypotheses. Their usefulness must be validated with real users before claiming demonstrated product value.
 
-Powered by a local LLM through Ollama and Retrieval-Augmented Generation (RAG), PsyPedia aims to retrieve and summarize information from a small, curated collection of clinical guidelines, providing traceable source references.
+---
 
->[!IMPORTANT]
-> Our vision is to make clinical knowledge more accessible through an intuitive conversational experience while preserving **professional autonomy, clinical safety, and human oversight**.
+## 📚 Knowledge Scope
 
-Following Cagan (2017), the MVP focuses on validating user value before expanding technical capabilities.
+PsyPedia initially focuses on four areas of psychological knowledge:
 
-## 👩‍⚕️ Target
+| Area | Focus |
+|---|---|
+| **CBT — Cognitive Behavioral Therapy** | Relationships between thoughts, emotions, and behavior. |
+| **ACT — Acceptance and Commitment Therapy** | Psychological flexibility, acceptance, and values-guided action. |
+| **DBT — Dialectical Behavior Therapy** | Acceptance and change, emotional regulation, and skills development. |
+| **Precision Psychology** | Individual differences, contextual factors, and psychological research. |
 
-- **Primary user:** Practicing psychologists.
-- **Problem hypothesis:** Mental health professionals may benefit from a faster and more accessible way to explore clinical questions than a conventional searching engine consultation.
-- **Value proposition:** A conversational interface that simplifies access to information while keeping clinical decisions under professional control.
+CBT, ACT, and DBT are psychotherapeutic approaches. **Precision Psychology is a broader research field**, not an equivalent psychotherapy modality.
 
->[!IMPORTANT]
-> These hypotheses require validation with real users.
+### Supported Educational Questions
 
+- What are the main principles of each approach?
+- How do CBT, ACT, and DBT differ?
+- What concepts or foundations do they share?
+- How does Precision Psychology relate to psychotherapy research?
+- What information is available to support an explanation?
 
-## 🚀 MVP Scope & 📚 Clinical Knowledge Scope
+The initial prototype uses educational summaries with source metadata. It does not ingest or retrieve passages from clinical manuals.
 
-**Goal:** Deliver a functional end-to-end prototype that enables psychologists to explore established psychotherapeutic approaches through a conversational interface, using a local LLM and a small, curated clinical knowledge base.
+---
 
-### 📚 Clinical Knowledge Scope
+## 🧭 User Journey
 
-The MVP focuses on psychotherapeutic approaches like CBT (Cognitive Behavioral Therapy), ACT (Acceptance and Commitment Therapy), DBT (Dialectical Behavior Therapy) and precision therapy. The initial knowledge base contains **one selected reference manual per approach**.
-
-Supported questions cover:
-- Core therapeutic principles and theoretical foundations.
-- Common techniques and their general purposes.
-- Similarities and differences between approaches, where supported by the sources.
-
-### ✅ In Scope
-
-- Conversational interface for asking questions about the selected therapies.
-- Backend exposing `POST /api/chat`.
-- Local response generation using Ollama.
-- Basic RAG pipeline retrieving passages from the curated manuals.
-- Source attribution for retrieved information.
-- Loading states, error handling, and clear feedback.
-- Visible clinical limitations and privacy guidance.
-- Maintainable frontend and backend structure.
-
-### ❌ Out of Scope
-
-- Patient-specific diagnoses or treatment recommendations.
-- Patient records or identifiable clinical data.
-- Authentication and persistent conversation history.
-- Crisis assessment and emergency decision support.
-- Medication recommendations.
-- Comprehensive clinical validation of generated responses.
-- Production-grade RAG evaluation, monitoring, and security.
-
-## 📖 MVP User Stories
-
-The stories follow a coherent user journey, prioritizing a complete, usable experience over isolated features (Patton, 2014):
+The product experience follows a simple sequence: **explore, understand, verify, and continue responsibly**.
 
 ```mermaid
+flowchart TD
+    A["Psychologist opens PsyPedia"]
+    B["Understands AI and privacy limitations"]
+    C{"Knows what to explore?"}
+    D["Selects a suggested topic"]
+    E["Asks a psychological question"]
+    F["Receives an educational explanation"]
+    G{"Wants to go further?"}
+    H["Asks a follow-up"]
+    I["Checks available references"]
+    J["Understands evidence limitations"]
 
-flowchart LR
-    P1["Phase 1: Foundation"]
-    P2["Phase 2: Functional Chat"]
-    P3["Phase 3: RAG Integration"]
-    P4["Phase 4: Safety & Validation"]
-    P5["Phase 5: Future Evolution"]
-
-    P1 --> P2 --> P3 --> P4 --> P5
-
-    P1 -.- A["Vue + Flask Setup"]
-    P2 -.- B["US-01: Chat + Ollama + Mock RAG"]
-    P3 -.- C["US-02: Clinical Sources + Retrieval"]
-    P4 -.- D["US-03: Safeguards + Testing"]
-    P5 -.- E["Clinical Evaluation + Privacy + Scaling"]
+    A --> B --> C
+    C -->|No| D --> E
+    C -->|Yes| E
+    E --> F --> G
+    G -->|Explore further| H --> F
+    G -->|Verify information| I --> J
 ```
 
-### US-01 — Explore Psychotherapeutic Knowledge (Mocking RAG)
+This journey informs the user stories and prioritization rather than prescribing a particular technical implementation (Patton, 2014).
+
+---
+
+## 📖 User Stories
+
+### US-01 — Explore and Deepen Knowledge
 
 **As a** psychologist,  
-**I want to** ask questions about CBT, ACT, precision therapy and DBT,  
-**So that** I can quickly explore their principles and techniques.
+**I want to** ask questions and explore follow-up explanations,  
+**So that** I can understand psychological concepts without repeatedly providing context.
 
 **Acceptance Criteria**
-- [ ] The user can submit a non-empty question through the chat interface.
-- [ ] The submitted question appears in the conversation.
-- [ ] The question is sent to `POST /api/chat`.
-- [ ] The user receives a response generated through Ollama.
-- [ ] The response is displayed within the conversation.
 
-### US-02 — Consult Curated Clinical Sources (RAG)
+- [ ] I can submit a question and receive a relevant educational explanation.
+- [ ] Follow-up questions use the available conversation context.
+- [ ] PsyPedia responds in my language.
+- [ ] Loading states and technical errors are communicated clearly.
+- [ ] Missing information is acknowledged rather than guessed.
+
+**User value:** A continuous, accessible learning experience.
+
+### US-02 — Verify Information
 
 **As a** psychologist,  
-**I want to** receive answers grounded in selected psychotherapy manuals,  
-**So that** I can understand where the information comes from.
+**I want to** understand what information supports an answer,  
+**So that** I can assess its relevance and limitations.
 
 **Acceptance Criteria**
-- [ ] The backend retrieves relevant passages from the curated knowledge base.
-- [ ] Retrieved context is provided to the LLM during response generation.
-- [ ] The response identifies the supporting manual or source.
-- [ ] If the available sources do not support an answer, the system communicates this limitation rather than inventing a reference.
+
+- [ ] I can access the available references associated with knowledge cards.
+- [ ] PsyPedia does not invent publications, statistics, or citations.
+- [ ] The assistant acknowledges when the available information is insufficient.
+- [ ] Demonstration summaries are not presented as clinically validated evidence.
+
+**Future acceptance criteria**
+
+- [ ] I can inspect supporting passages retrieved from authorized clinical documents.
+- [ ] Generated claims can be evaluated against their retrieved sources.
+
+**User value:** Transparency and informed professional judgment.
 
 ### US-03 — Use PsyPedia Responsibly
 
 **As a** psychologist,  
-**I want to** understand the system's clinical and privacy limitations,  
-**So that** I can use its information appropriately.
+**I want to** understand the assistant's capabilities and limitations,  
+**So that** I can use it appropriately.
 
 **Acceptance Criteria**
-- [ ] PsyPedia is clearly identified as an AI-powered prototype.
-- [ ] A visible disclaimer states that responses do not replace professional clinical judgment.
-- [ ] The interface discourages entering identifiable patient information.
-- [ ] The system communicates when a question falls outside its supported knowledge scope.
 
-## 🗺️ Prioritization & Roadmap
+- [ ] PsyPedia is identified as an educational AI prototype.
+- [ ] The interface discourages sharing identifiable patient information.
+- [ ] The assistant does not make individual diagnoses or treatment decisions.
+- [ ] Educational discussion is distinguished from requests involving immediate danger.
+- [ ] Explicit high-risk situations receive appropriate human or emergency redirection.
+- [ ] PsyPedia does not claim to perform clinical risk assessment.
 
-| Phase | Priority | Focus | Rationale |
+**User value:** Clear expectations and reduced risk of misuse.
+
+### US-04 — Discover Knowledge
+
+**As a** psychologist,  
+**I want to** explore available topics without knowing what to ask,  
+**So that** I can discover relevant areas of knowledge.
+
+**Acceptance Criteria**
+
+- [ ] I can identify the available knowledge areas.
+- [ ] PsyPedia suggests a starting point when I am unsure.
+- [ ] I can continue exploring a suggested topic through follow-up questions.
+
+**User value:** Easier onboarding and guided exploration.
+
+**Priority:** UX improvement. This story builds on the conversational experience established in US-01.
+
+---
+
+## 🚀 MVP Scope & Prioritization
+
+The MVP prioritizes the **smallest complete experience that delivers educational value**.
+
+The product is developed incrementally rather than treating each technical component as an isolated feature (Patton, 2014).
+
+### Product Increments
+
+| Increment | User Value | Stories | Priority |
 |---|---|---|---|
-| MVP | P0 | Chat UI, API, Ollama, minimal RAG, basic source attribution and safeguards | Validate the complete user journey and technical feasibility |
-| Iteration 1 | P1 | Retrieval evaluation, better source traceability, out-of-scope handling | Improve reliability and reduce unsupported answers |
-| Iteration 2 | P2 | Clinical expert review, systematic safety testing, privacy and security hardening | Establish whether the system is suitable for more realistic professional use |
-| Iteration 3 | P3 | Expanded therapy coverage, authentication, optional conversation history | Extend value only after core reliability and privacy requirements are addressed |
+| **Core MVP** | Ask questions, receive explanations, and understand limitations. | US-01, US-03 | P0 |
+| **Knowledge Transparency** | See available references and recognize missing information. | US-02 | P0 |
+| **Guided Discovery** | Explore topics without a predefined question. | US-04 | P1 |
+| **Evidence-Grounded RAG** | Inspect supporting passages from authorized documents. | US-02 | P1 |
+| **Clinical Evaluation** | Assess reliability and appropriateness before broader use. | US-02, US-03 | Future |
 
-**Prioritization rationale:** Following a value-driven approach (Cagan, 2017), the MVP prioritizes the smallest coherent experience that can demonstrate user value and technical feasibility. Subsequent iterations address the most significant reliability and clinical safety risks before expanding functionality.
+### ✅ In Scope — Current Prototype
+
+- Responsive conversational interface.
+- Flask API with `POST /api/chat`.
+- Configurable local Ollama and mock providers.
+- Recent conversational context without persistent history.
+- Educational knowledge cards and lexical topic matching.
+- Available source metadata and information-limitation responses.
+- Loading states, error handling, and basic privacy guidance.
+- Prototype-level clinical boundaries and safety redirection.
+
+### 🔜 Planned Improvements
+
+- Authorized clinical document ingestion.
+- Semantic retrieval and passage-level references.
+- Retrieval relevance and answer faithfulness evaluation.
+- Broader and systematically reviewed knowledge coverage.
+- Expert evaluation of clinical and ethical behavior.
+
+### ❌ Outside the MVP
+
+- Patient-specific diagnosis or treatment selection.
+- Medication recommendations.
+- Clinical risk assessment or autonomous crisis intervention.
+- Real patient records.
+- Authentication and persistent chat history.
+- Production deployment and comprehensive regulatory compliance assessment.
+- Claims of clinical validation.
+
+---
+
+## 🛠️ From User Stories to Development
+
+User stories describe **what value the psychologist needs**. Technical tasks describe **how PsyPedia delivers it**.
+
+```mermaid
+flowchart TD
+    V["Product Vision"]
+
+    V --> US1["US-01: Explore Knowledge"]
+    V --> US2["US-02: Verify Information"]
+    V --> US3["US-03: Responsible Use"]
+    V --> US4["US-04: Discover Topics"]
+
+    US1 --> T1["Vue Chat + Flask API + Ollama"]
+    US2 --> T2["Knowledge Cards + References"]
+    US3 --> T3["Privacy + Safety Boundaries"]
+    US4 --> T4["Topic Suggestions"]
+
+    T2 -. "Future" .-> R["Semantic RAG + Evidence Evaluation"]
+```
+
+| User Story | Main Development Work |
+|---|---|
+| **US-01** | Chat interface, API integration, Ollama, conversation context, loading and errors. |
+| **US-02** | Knowledge cards, references, missing-information handling, future RAG. |
+| **US-03** | Disclaimers, privacy controls, safety routing, and behavioral tests. |
+| **US-04** | Topic discovery, suggestions, and conversational onboarding. |
+
+Infrastructure, CI, testing, and documentation are supporting engineering tasks.
+
+They enable delivery but are not user stories themselves.
+
+See the GitHub Project for the implementation backlog.
+
+---
 
 ## 🛡️ Clinical Risks & Mitigations
 
->[!IMPORTANT] 
-> Clinical safety principle: PsyPedia supports professional knowledge exploration. It does not diagnose, prescribe treatment, or replace clinical judgment.
+PsyPedia's safeguards address foreseeable risks, but they do not establish clinical safety.
 
-
-| Risk | MVP Mitigation | Future Improvement |
+| Risk | Current Mitigation | Future Improvement |
 |---|---|---|
-| Hallucinations or unsupported claims | Retrieve from a limited corpus; instruct the model not to invent sources; communicate insufficient evidence | Automated grounding tests and clinical expert evaluation |
-| Incorrect or misleading source attribution | Display source identifiers from retrieved documents rather than model-invented citations | Passage-level traceability and citation verification |
-| Sensitive patient information | Discourage identifiable patient data; use fictional examples; avoid persistent chat storage | Data minimization, security review, GDPR assessment and access controls |
-| Overreliance on AI | Clearly identify the prototype and preserve professional decision-making | Usability research and clinical safety evaluation |
-| Questions outside the knowledge scope | Communicate limitations and avoid presenting unsupported answers as authoritative | Systematic scope detection and safety testing |
+| **Hallucinations** | Constrain clinical claims to available knowledge cards; acknowledge missing information. | Retrieval evaluation, answer faithfulness testing, and expert review. |
+| **Misleading References** | Display references from card metadata, not invented model citations. | Passage-level traceability and citation verification. |
+| **Privacy Exposure** | Synthetic-only use, visible privacy guidance, and no application-level chat persistence. | Access controls, retention policies, and data protection assessment. |
+| **Overreliance** | Identify PsyPedia as educational AI and preserve professional decision-making. | User research and clinical evaluation. |
+| **High-Risk Requests** | Narrow phrase-based redirection toward human support. | Systematic assessment of false positives and missed risks. |
 
-# What's next
+### Research-Informed Principles
 
-Continue by exploring the [🏗️ Architecture & Tech Stack](Architecture-and-Tech-Stack).
+Mental health AI requires clear professional boundaries and human oversight (Luxton, 2016). Ethical evaluation should go beyond simple refusal rates (Shen et al., 2026), while conversational systems require transparency about their limitations (Viduani et al., 2023).
+
+Privacy by design and data minimization inform the prototype's approach to information handling (Taal, 2021; Regulation (EU) 2016/679, Arts. 5 and 25).
+
+The specific safeguards are **PsyPedia engineering decisions**, not clinically validated mechanisms.
+
+> [!IMPORTANT]
+> Local inference, educational knowledge cards, and passing synthetic tests do not guarantee factual accuracy, clinical safety, or GDPR compliance.
+
+---
+
+# What's Next?
+
+Explore [🏗️ Architecture & Tech Stack](Architecture-and-Tech-Stack) to see how the product requirements are implemented.
