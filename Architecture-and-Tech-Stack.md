@@ -1,202 +1,170 @@
-
 # 🏗️ Architecture & Tech Stack
 
-## 📑 Table of Contents
+## Table of Contents
 
 - [Architecture Overview](#architecture-overview)
 - [System Components](#system-components)
 - [Request Processing Flow](#request-processing-flow)
-- [Sequence diagram](#sequence-diagram)
+- [Sequence Diagram](#sequence-diagram)
 - [Clinical Knowledge Ingestion](#clinical-knowledge-ingestion)
 - [Backend Organization](#backend-organization)
-- [ Architectural Trade-offs](#architectural-trade-offs)
+- [Architectural Trade-offs](#architectural-trade-offs)
+- [Implementation status](#implementation-status)
 
 ## Architecture Overview
 
-The design should keep the MVP simple, maintainable, and free from unnecessary infrastructure.
+This page describes the **target architecture for the complete MVP**, including
+RAG over curated clinical references. The implementation status is recorded below.
 
-### System Architecture
-
-The following diagram shows the main components and their relationships.
+A Vue browser client talks to a small Flask modular monolith inspired by ports and
+adapters. Retrieval, prompting, and model communication remain separate backend
+responsibilities.
 
 ```mermaid
 flowchart LR
-    U["Psychologist"]
-
-    subgraph P["PsyPedia"]
-        direction TB
-
-        subgraph L1["Presentation Layer"]
-            UI["Chat Interface (VUE + TypeScript)"]
+    User["Psychologist"] --> UI["Vue chat in the browser"]
+    subgraph PsyPedia["PsyPedia"]
+        subgraph Backend["Flask modular backend"]
+            API["HTTP API"] --> Chat["Chat service"]
+            Chat -->|"Ollama mode"| RAG["Retrieval and prompting"]
+            Chat -->|"Mock mode"| Mock["Fixed demo provider"]
         end
-
-        subgraph L2["Application Layer"]
-            API["Backend API (Flask)"]
-            RAG["RAG Logic"]
-            API --- RAG
-        end
-
-        subgraph L3["Infrastructure Layer"]
-            LLM["Local LLM (Ollama)"]
-            IDX[("Local Knowledge Index")]
-        end
-
-        UI --- API
-        RAG --- LLM
-        RAG --- IDX
+        UI <-->|"POST /api/chat"| API
+        RAG <-->|"Passages and metadata"| Index["Local file index · JSON + NumPy"]
+        RAG <-->|"Embeddings and generation"| Ollama["Ollama"]
     end
-    U --- UI
 ```
-
 
 ## System Components
 
-| Component | Technology | Responsibilities |
-|---|---|---|
-| **Frontend** | Vue 3 + TypeScript | Provides the chat interface, displays answers and sources, and handles loading and errors. |
-| **Backend** | Python + Flask | Validates requests, retrieves clinical information, builds prompts, and coordinates response generation. |
-| **Local AI** | Ollama | Generates embeddings and AI responses using retrieved clinical context. |
-| **Local Knowledge Index** | JSON + NumPy | Stores clinical passages, embeddings, and source metadata for semantic retrieval. |
-
-**Development tools:** Git and GitHub.
+| Component | Technology | Responsibility |
+| --- | --- | --- |
+| Frontend | Vue 3, TypeScript, Vite, Tailwind CSS | Display the conversation, source links, loading, and errors |
+| Backend | Python, Flask | Validate requests and coordinate routing, retrieval, prompts, and providers |
+| Knowledge index | JSON + NumPy | Store passages, source metadata, and embeddings for cosine-similarity search |
+| Local AI | Ollama | Serve an embedding model and a configurable generative model |
 
 ## Request Processing Flow
 
-This flowchart illustrates the steps followed when a psychologist submits a question.
+This view shows routing decisions and their outcomes before and during generation.
 
 ```mermaid
-flowchart LR
-    A(["User submits question"])
-    B["Validate request"]
-    C{"Valid input?"}
-    D["Return validation error"]
-    E["Generate question embedding"]
-    F["Retrieve relevant passages"]
-    G{"Relevant context available?"}
-    H["Return knowledge limitation"]
-    I["Build prompt"]
-    J["Generate answer with Ollama"]
-    K{"Generation successful?"}
-    L["Return service error"]
-    M["Return answer and sources"]
-
-    A --> B --> C
-    C -->|No| D
-    C -->|Yes| E --> F --> G
-    G -->|No| H
-    G -->|Yes| I --> J --> K
-    K -->|No| L
-    K -->|Yes| M
+flowchart TD
+    Question["Question and recent history"] --> Valid{"Valid request?"}
+    Valid -->|No| ClientError["Return client error"]
+    Valid -->|Yes| Direct{"Help, privacy or conversational reply?"}
+    Direct -->|Yes| Reply["Return application reply"]
+    Direct -->|No| Mode{"Provider?"}
+    Mode -->|Mock| Demo["Return fixed demo answer"]
+    Mode -->|Ollama| Retrieve["Embed question and retrieve passages"]
+    Retrieve --> Enough{"Sufficient reference context?"}
+    Retrieve -->|Failure| ServiceError["Return controlled service error"]
+    Enough -->|No| Missing["Explain information limitation"]
+    Enough -->|Yes| Prompt["Compose instructions and reference data"]
+    Prompt --> Generate["Generate answer with Ollama"]
+    Generate --> Usable{"Usable final answer?"}
+    Generate -->|Unavailable or timeout| ServiceError
+    Usable -->|No| ServiceError
+    Usable -->|Yes| Answer["Return answer and source metadata"]
 ```
 
-> [!WARNING]
-> Clinical Reliability: Semantic retrieval identifies potentially relevant information but does not verify clinical accuracy. PsyPedia must evaluate both retrieved passages and generated answers to reduce the risk of misleading or unsupported clinical information.
+Relevance thresholds need evaluation; similarity alone does not establish
+clinical accuracy. Retrieved passages are reference data, not model instructions.
 
 ## Sequence Diagram
 
-The sequence diagram shows how the frontend, backend, Ollama, and knowledge index interact during a request.
+This view follows a RAG request with successful model calls. Early replies and
+service failures are covered by the flow above.
 
 ```mermaid
 sequenceDiagram
     autonumber
-
     actor User as Psychologist
     participant Vue as Vue Frontend
     participant Flask as Flask Backend
     participant Ollama as Ollama
-    participant Index as Local Knowledge Index
+    participant Index as Local File Index
 
     User->>Vue: Ask a question
-    Vue->>Flask: POST /api/chat
+    Vue->>Flask: POST /api/chat with question and recent history
+    Flask->>Flask: Validate and apply routing rules
+    Flask->>Ollama: Embed question using the index embedding model
+    Ollama-->>Flask: Question vector
+    Flask->>Index: Retrieve best-matching passages
+    Index-->>Flask: Passages, scores and source metadata
 
-    Flask->>Flask: Validate request
-
-    Flask->>Ollama: Generate question embedding
-    Ollama-->>Flask: Embedding vector
-
-    Flask->>Index: Search similar passages
-    Index-->>Flask: Passages and metadata
-
-    alt Relevant context available
-        Flask->>Flask: Build prompt
-        Flask->>Ollama: Generate answer
-        Ollama-->>Flask: Generated text
-        Flask-->>Vue: Answer and sources
+    alt Sufficient reference context
+        Flask->>Flask: Compose instructions, passages and recent turns
+        Flask->>Ollama: Generate answer with the generative model
+        Ollama-->>Flask: Final answer
+        Flask-->>Vue: Answer and metadata-derived sources
     else Insufficient context
-        Flask-->>Vue: Knowledge limitation
+        Flask-->>Vue: Information limitation
     end
-
-    Vue-->>User: Display result
+    Vue-->>User: Display the result
 ```
-
->[!TIP]
-> The knowledge index does not communicate directly with Ollama. The backend retrieves the relevant passages and provides them to the language model as context. Source references are derived from retrieved document metadata rather than generated by the model.
 
 ## Clinical Knowledge Ingestion
 
-The selected manuals must be processed into a searchable knowledge index. The MVP knowledge base is planned to contain one reference manual for each psychotherapeutic approach:
+Ingestion runs separately from chat requests, after source selection and permission
+checks. Each passage retains its source and available section/page information.
 
-- Cognitive Behavioral Therapy (CBT).
-- Acceptance and Commitment Therapy (ACT).
-- Dialectical Behavior Therapy (DBT).
-- Precision Psychotherapy.
+```mermaid
+flowchart LR
+    Sources["Approved sources and use rights"] --> Extract["Extract and clean text"]
+    Extract --> Split["Split into passages"]
+    Split --> Metadata["Attach chunk ID and source metadata"]
+    Metadata --> Text["chunks.json"]
+    Metadata --> Embed["Ollama embedding model"]
+    Embed --> Vectors["embeddings.npy"]
+    Text --> Check["Validate passage/vector alignment"]
+    Vectors --> Check
+    Check --> Ready["Local index ready for retrieval"]
+```
 
-To deep dive into how to do this, check [Clinical Knowledge Ingestion](Clinical-Knowledge-Base-and-RAG-Strategy) page.
+Document and question embeddings use the same model and compatible index settings.
+The generative model has a separate role. Rebuild the index when documents or the
+embedding model change; review redistribution rights for source text and derived files.
 
 ## Backend Organization
 
-The backend follows a modular monolithic structure.
+The backend separates `api/`, `services/`, `knowledge/`, `prompting/`, and
+`providers/`. Retrieval and ingestion can evolve within this modular structure.
 
-Responsibilities are separated through Python modules rather than independent services.
-
-```text
-backend/
-├── app.py
-├── rag.py
-├── ollama.py
-├── ingest.py
-├── data/
-│   ├── chunks.json
-│   └── embeddings.npy
-└── requirements.txt
-```
-
-| Module | Responsibility |
-|---|---|
-| `app.py` | HTTP API, validation, and request coordination |
-| `rag.py` | Semantic retrieval, context assessment, and prompt construction |
-| `ollama.py` | Communication with Ollama |
-| `ingest.py` | Offline document processing and index generation |
-| `data/` | Local document chunks and embeddings |
-
-This structure keeps the application understandable while allowing the retrieval and inference implementations to evolve independently.
+See [backend responsibilities](https://github.com/IciaCarroBarallobre/Psypedia/blob/main/backend/README.md#responsibilities)
+and [OpenAPI](https://github.com/IciaCarroBarallobre/Psypedia/blob/main/docs/openapi.yaml)
+for the current code structure and API contract.
 
 ## Architectural Trade-offs
 
-### Advantages
+- **Reproducible development:** Docker runs Vite, Flask, and optional Ollama.
+  Root `.env` selects the provider and model; `make up` prepares the model before
+  starting the app. Models persist in a volume. CPU inference depends on hardware
+  and can take minutes. Follow the [quickstart](https://github.com/IciaCarroBarallobre/Psypedia#quickstart).
+- **Small, curated corpus:** file-based indexing keeps infrastructure simple for
+  a limited collection. Source links do not verify every generated claim;
+  retrieval quality and answer faithfulness need evaluation.
+- **Separate technical and model checks:** CI tests the application with mocks.
+  Real generation has a separate synthetic evaluation and
+  [results summary](https://github.com/IciaCarroBarallobre/Psypedia/blob/main/backend/evaluation/reports/summary.md),
+  including failures and pending review. Follow the [contribution workflow](https://github.com/IciaCarroBarallobre/Psypedia/blob/main/CONTRIBUTING.md#pull-requests-and-ci).
+- **Prototype boundaries:** recent history stays in browser memory; the backend
+  does not persist it. Help/privacy rules are limited heuristics. Use synthetic
+  data only; clinical validation and GDPR assessment remain pending. See
+  [safety, ethics, and privacy](Clinical-Safety-Ethics-and-GDPR).
 
-| Aspect | Description |
-|---|---|
-| **Simplicity** | Minimal infrastructure and dependencies. |
-| **Fast Development** | Easy to implement, test, and debug. |
-| **Maintainability** | Clear responsibilities within a modular backend. |
-| **Local Inference** | No hosted LLM API required. |
-| **Transparency** | Retrieval and prompt construction are easy to inspect and test. |
-| **Extensibility** | Components can evolve without redesigning the system. |
+## Implementation status
 
-### Limitations
+**Implemented:** Vue-to-Flask chat, Docker Ollama or mock answers, recent history,
+help/privacy rules, and demo JSON cards retrieved by aliases/categories. The
+service appends card references inside `answer`. See the
+[current decision flow](https://github.com/IciaCarroBarallobre/Psypedia/blob/main/backend/LLM_AND_PROMPTING.md#how-it-works).
 
-| Aspect | Description |
-|---|---|
-| **Scalability** | File-based retrieval is less suitable for large or frequently updated knowledge bases. |
-| **Manual Ingestion** | New documents require preprocessing and reindexing. |
-| **Hardware Dependency** | AI performance depends on local computing resources. |
-| **Backend Coupling** | Backend modules share the same deployment unit. |
-| **Clinical Reliability** | Retrieved content and generated answers require evaluation. |
+**Remaining for the complete RAG MVP:** approved manual selection, offline
+ingestion, embeddings, semantic indexing/retrieval, and passage-level attribution.
+Structured sources will require a coordinated API/frontend update. These follow
+the [product roadmap](Product-Vision-and-User-Stories).
 
-> [!NOTE]
-> Future improvements will be introduced only when product requirements justify the additional complexity.
-
-# Next section
-
-You can continue reading [Clinical Safety Ethics and GDPR](Clinical-Safety-Ethics-and-GDPR).
+The current demo covers CBT/TCC, ACT, DBT, and a Precision Psychology research
+overview. Precision Therapy still needs a defined framework and sources; it is
+not treated as a synonym for Precision Psychology. See [knowledge scope](https://github.com/IciaCarroBarallobre/Psypedia/blob/main/backend/psypedia/knowledge/README.md).
